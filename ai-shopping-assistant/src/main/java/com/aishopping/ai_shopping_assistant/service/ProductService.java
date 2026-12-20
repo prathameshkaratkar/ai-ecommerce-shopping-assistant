@@ -1,6 +1,9 @@
 package com.aishopping.ai_shopping_assistant.service;
 
+import com.aishopping.ai_shopping_assistant.dto.ProductRequest;
+import com.aishopping.ai_shopping_assistant.dto.ProductResponse;
 import com.aishopping.ai_shopping_assistant.entity.Product;
+import com.aishopping.ai_shopping_assistant.mapper.ProductMapper;
 import com.aishopping.ai_shopping_assistant.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -18,23 +21,31 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ProductService {
     private final ProductRepository productRepository;
+    private final ProductMapper productMapper;
 
-    public Product createProduct(Product product) {
-        return productRepository.save(product);
+    public ProductResponse createProduct(ProductRequest request) {
+        // convert DTO into entity
+        Product product =  productMapper.toEntity(request);
+
+        // Save product in database
+        Product savedProduct = productRepository.save(product);
+
+        return productMapper.toResponse(savedProduct);
     }
 
-    public List<Product> getAllProducts() {
-        return productRepository.findAll();
+    public List<ProductResponse> getAllProducts() {
+        return productRepository.findAll()
+                .stream()
+                .map(productMapper::toResponse)
+                .toList();
     }
 
-    public Product getProductById(Long id) {
-        return productRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Product not found with id: " + id
-                        )
-                );
+    public ProductResponse getProductById(Long id) {
+        Product product = productRepository.findById(id).orElseThrow(()->
+                new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Product not found with id: " + id));
+
+        return productMapper.toResponse(product);
     }
 
     public List<Product> getProductsByCategory(String category) {
@@ -63,21 +74,22 @@ public class ProductService {
         return productRepository.filterProducts(category,brand,minPrice,maxPrice,pageable);
     }
 
-    public Product updateProduct(Long id, Product updatedProduct) {
+    public ProductResponse updateProduct(Long id, ProductRequest request) {
         Product existingProduct = productRepository.findById(id).orElseThrow(()->
                 new ResponseStatusException(
                         HttpStatus.NOT_FOUND,"product not found with ID: " + id
                 ));
 
-        existingProduct.setName(updatedProduct.getName());
-        existingProduct.setBrand(updatedProduct.getBrand());
-        existingProduct.setCategory(updatedProduct.getCategory());
-        existingProduct.setDescription(updatedProduct.getDescription());
-        existingProduct.setPrice(updatedProduct.getPrice());
-        existingProduct.setStockQuantity(updatedProduct.getStockQuantity());
-        existingProduct.setImageUrl(updatedProduct.getImageUrl());
+        existingProduct.setName(request.getName());
+        existingProduct.setBrand(request.getBrand());
+        existingProduct.setCategory(request.getCategory());
+        existingProduct.setDescription(request.getDescription());
+        existingProduct.setPrice(request.getPrice());
+        existingProduct.setStockQuantity(request.getStockQuantity());
+        existingProduct.setImageUrl(request.getImageUrl());
 
-        return productRepository.save(existingProduct);
+        Product updatedProduct = productRepository.save(existingProduct);
+        return productMapper.toResponse(updatedProduct);
 
     }
 
@@ -88,5 +100,13 @@ public class ProductService {
                 ));
 
         productRepository.deleteById(id);
+    }
+
+    public List<ProductResponse> getCategoryProductResponses(String category) {
+        return productRepository.findByCategoryIgnoreCase(category)
+                .stream()
+                .map(productMapper::toResponse)
+                .toList();
+
     }
 }
