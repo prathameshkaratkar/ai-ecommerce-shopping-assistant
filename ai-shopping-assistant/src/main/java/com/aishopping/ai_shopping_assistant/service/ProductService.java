@@ -109,4 +109,43 @@ public class ProductService {
                 .toList();
 
     }
+
+    public List<ProductResponse> getBrandProductResponse(String brand) {
+        return productRepository.findByBrandIgnoreCase(brand)
+                .stream()
+                .map(productMapper::toResponse)
+                .toList();
+    }
+
+    public List<ProductResponse> getPriceRangeProductResponse(BigDecimal minPrice, BigDecimal maxPrice) {
+        return productRepository.findByPriceBetween(minPrice, maxPrice)
+                .stream()
+                .map(productMapper::toResponse)
+                .toList();
+    }
+
+    public Page<ProductResponse> getAllProductResponse(Pageable pageable) {
+        return productRepository.findAll(pageable).map(productMapper::toResponse);
+    }
+
+    public Page<ProductResponse> getSortedProductResponses(Pageable pageable) {
+        return productRepository.findAll(pageable)
+                .map(productMapper::toResponse);
+    }
+
+    public List<ProductResponse> searchProductResponses(String keyword) {
+        return productRepository.findByNameContainingIgnoreCaseOrBrandContainingIgnoreCaseOrDescriptionContainingIgnoreCase(keyword,keyword,keyword)
+                .stream()
+                .map(productMapper::toResponse)
+                .toList();
+    }
+
+    public Page<ProductResponse> filterProductResponses(
+            String category,
+            String brand,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
+            Pageable pageable) {
+        return productRepository.filterProducts(category,brand,minPrice,maxPrice,pageable).map(productMapper::toResponse);
+    }
 }

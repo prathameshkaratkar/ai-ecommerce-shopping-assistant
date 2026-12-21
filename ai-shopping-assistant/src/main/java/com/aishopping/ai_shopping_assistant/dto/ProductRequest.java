@@ -1,12 +1,13 @@
 package com.aishopping.ai_shopping_assistant.dto;
 
 import jakarta.validation.constraints.*;
-import lombok.Data;
-import org.aspectj.bridge.IMessage;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 
-@Data
+@Getter
+@Setter
 public class ProductRequest {
 
     @NotBlank(message = "Product name is required")
