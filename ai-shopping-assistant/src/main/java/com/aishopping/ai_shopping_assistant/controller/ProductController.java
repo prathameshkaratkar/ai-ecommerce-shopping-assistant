@@ -1,8 +1,11 @@
 
 package com.aishopping.ai_shopping_assistant.controller;
 
+import com.aishopping.ai_shopping_assistant.document.ProductDocument;
 import com.aishopping.ai_shopping_assistant.dto.ProductRequest;
 import com.aishopping.ai_shopping_assistant.dto.ProductResponse;
+import com.aishopping.ai_shopping_assistant.mapper.ProductDocumentMapper;
+import com.aishopping.ai_shopping_assistant.service.ProductSearchService;
 import com.aishopping.ai_shopping_assistant.service.ProductService;
 
 import jakarta.validation.Valid;
@@ -21,6 +24,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -28,6 +32,7 @@ import java.util.List;
 public class ProductController {
 
     private final ProductService productService;
+    private final ProductSearchService productSearchService;
 
     // Create product
     @PostMapping
@@ -286,4 +291,36 @@ public class ProductController {
             );
         }
     }
+
+    // Search Elasticsearch API
+    @GetMapping("/elasticsearch/search")
+    public List<ProductDocument> searchProductsInElasticsearch(@RequestParam String keyword) {
+        return productSearchService.searchProducts(keyword);
+    }
+
+
+    // Bulk index MySQL products into Elasticsearch
+    @PostMapping("/elasticsearch/reindex")
+    public ResponseEntity<Map<String, Object>> reindexProducts(
+            @RequestParam(defaultValue = "500") int batchSize) {
+
+        if (batchSize <= 0 || batchSize > 1000) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Batch size must be between 1 and 1000"
+            );
+        }
+
+        long totalIndexed =
+                productSearchService.indexAllProducts(batchSize);
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "message", "Products indexed successfully",
+                        "totalIndexed", totalIndexed
+                )
+        );
+    }
+
+
 }

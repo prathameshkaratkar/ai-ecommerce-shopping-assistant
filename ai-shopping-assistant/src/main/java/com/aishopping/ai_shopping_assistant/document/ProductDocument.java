@@ -3,6 +3,7 @@ package com.aishopping.ai_shopping_assistant.document;
 import jakarta.persistence.Id;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.data.elasticsearch.annotations.Document;
 import org.springframework.data.elasticsearch.annotations.Field;
 import org.springframework.data.elasticsearch.annotations.FieldType;
 
@@ -10,6 +11,7 @@ import java.math.BigDecimal;
 
 @Getter
 @Setter
+@Document(indexName = "products",createIndex=true)
 public class ProductDocument {
     @Id
     private String id;

@@ -1,5 +1,6 @@
 package com.aishopping.ai_shopping_assistant.repository;
 
+import com.aishopping.ai_shopping_assistant.dto.ProductResponse;
 import com.aishopping.ai_shopping_assistant.entity.Product;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
