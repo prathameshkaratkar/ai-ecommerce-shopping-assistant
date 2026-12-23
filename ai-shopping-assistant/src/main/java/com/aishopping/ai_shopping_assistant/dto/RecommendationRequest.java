@@ -22,6 +22,7 @@ public class RecommendationRequest {
     private Integer minRam;
 
     private String keywords;
+    private String usageIntent;
 
     public String getCategory() {
         return category;
@@ -61,5 +62,13 @@ public class RecommendationRequest {
 
     public void setKeywords(String keywords) {
         this.keywords = keywords;
+    }
+
+    public String getUsageIntent() {
+        return usageIntent;
+    }
+
+    public void setUsageIntent(String usageIntent) {
+        this.usageIntent = usageIntent;
     }
 }
