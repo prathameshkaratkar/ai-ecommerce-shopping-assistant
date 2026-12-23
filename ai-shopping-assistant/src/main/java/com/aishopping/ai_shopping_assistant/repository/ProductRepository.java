@@ -40,4 +40,24 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
             @Param("maxPrice") BigDecimal maxPrice,
             Pageable pageable
     );
+
+
+    @Query("""
+        SELECT p FROM Product p
+        WHERE LOWER(p.category) = LOWER(:category)
+        AND (:brand IS NULL OR LOWER(p.brand) = LOWER(:brand))
+        AND (:maxPrice IS NULL OR p.price <= :maxPrice)
+        AND (
+            :keywords IS NULL
+            OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keywords, '%'))
+            OR LOWER(p.description) LIKE LOWER(CONCAT('%', :keywords, '%'))
+        )
+        ORDER BY p.price ASC
+        """)
+    List<Product> findRecommendedProducts(
+            @Param("category") String category,
+            @Param("brand") String brand,
+            @Param("maxPrice") BigDecimal maxPrice,
+            @Param("keywords") String keywords
+    );
 }

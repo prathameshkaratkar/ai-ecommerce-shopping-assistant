@@ -1,5 +1,6 @@
 package com.aishopping.ai_shopping_assistant.service;
 
+import com.aishopping.ai_shopping_assistant.dto.RecommendationRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
@@ -70,5 +71,33 @@ public class GeminiChatService {
                 .user(message)
                 .call()
                 .content();
+    }
+
+    // New AI requirement extraction functionality
+    public RecommendationRequest extractRecommendationRequirements(String message) {
+        ChatClient chatClient = chatClientBuilder.build();
+
+        return chatClient.prompt()
+                .system("""
+                        You are a product requirement extraction assistant.
+                        
+                        Extract these fields: 
+                        - category
+                        - brand
+                        - maxPrice
+                        - minRam
+                        - keywords
+                        
+                        Rules: 
+                        1. Extract only provided or clearly implied information
+                        2. Do not invent requirements.
+                        3. Return null for unspecified optional fields.
+                        4. Return null for category if it is unclear
+                        5. Return structured data matching the Java DTO.
+                        6. Do not generated explanations.
+                        """)
+                .user(message)
+                .call()
+                .entity(RecommendationRequest.class);
     }
 }
